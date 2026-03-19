@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Quiz — Workshop Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf7f2;
+  --ink: #1a1208;
+  --card: #ffffff;
+  --border: #e8e0d0;
+  --amber: #e8820c;
+  --amber-light: #fff3e0;
+  --amber-mid: #ffd08a;
+  --teal: #0d7a6e;
+  --teal-light: #e0f5f2;
+  --red: #c0392b;
+  --red-light: #fdecea;
+  --muted: #8a7e6a;
+  --shadow: 0 2px 12px rgba(26,18,8,0.08);
+  --shadow-lg: 0 8px 32px rgba(26,18,8,0.12);
+  --radius: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Decorative background pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(232,130,12,0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 32px 16px 60px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.screen.active { display: flex; animation: screenIn 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── WELCOME SCREEN ── */
+#welcome { text-align: center; }
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--amber-light);
+  border: 1.5px solid var(--amber-mid);
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--amber);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.brand-pill::before { content: '◆'; font-size: 8px; }
+
+.hero-title {
+  font-size: clamp(48px, 10vw, 96px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -3px;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.hero-title .highlight {
+  color: var(--amber);
+  position: relative;
+  display: inline-block;
+}
+
+.hero-title .highlight::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 6px;
+  background: var(--amber-mid);
+  opacity: 0.4;
+  border-radius: 3px;
+  transform: skewX(-4deg);
+}
+
+.hero-sub {
+  font-size: 17px;
+  color: var(--muted);
+  margin-bottom: 48px;
+  font-weight: 400;
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Name entry card */
+.name-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+}
+
+.name-card h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.name-card p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.name-input-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.name-input {
+  width: 100%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.name-input:focus { border-color: var(--amber); background: #fff; }
+.name-input::placeholder { color: var(--muted); font-weight: 400; }
+
+.start-btn {
+  width: 100%;
+  background: var(--amber);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.start-btn:hover { background: #d4720a; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,130,12,0.35); }
+.start-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.leaderboard-link {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.leaderboard-link span {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── QUIZ SCREEN ── */
+#quiz { max-width: 640px; width: 100%; margin: 0 auto; }
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+
+.player-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.avatar {
+  width: 24px; height: 24px;
+  background: var(--amber);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.score-chip {
+  background: var(--amber-light);
+  border: 1.5px solid var(--amber-mid);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* Progress */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), #f5a623);
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.22,1,0.36,1);
+}
+
+.progress-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Question card */
+.q-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 28px 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.q-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--amber), #f5a623, var(--teal));
+}
+
+.q-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--amber);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.q-text {
+  font-size: clamp(15px, 2.5vw, 18px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.2px;
+}
+
+/* Options */
+.options { display: grid; gap: 10px; margin-bottom: 16px; }
+
+.opt-btn {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.18s ease;
+}
+
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--amber);
+  background: var(--amber-light);
+  transform: translateX(5px);
+}
+
+.opt-key {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+
+.opt-btn.correct { border-color: var(--teal); background: var(--teal-light); animation: popIn 0.35s ease; }
+.opt-btn.correct .opt-key { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+.opt-btn.wrong { border-color: var(--red); background: var(--red-light); animation: wobble 0.4s ease; }
+.opt-btn.wrong .opt-key { background: var(--red); border-color: var(--red); color: #fff; }
+
+@keyframes popIn {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+@keyframes wobble {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Explanation */
+.explanation {
+  background: var(--teal-light);
+  border: 1.5px solid rgba(13,122,110,0.2);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1a4a44;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  margin-bottom: 0;
+}
+.explanation.show { opacity: 1; max-height: 200px; margin-bottom: 16px; }
+.explanation strong { color: var(--teal); }
+
+/* Next btn */
+.next-btn {
+  display: none;
+  width: 100%;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.next-btn.show { display: block; animation: fadeUp 0.3s ease 0.15s both; }
+.next-btn:hover { background: #2d2010; transform: translateY(-2px); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── RESULTS SCREEN ── */
+#results { text-align: center; max-width: 500px; }
+
+.result-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 44px 36px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.result-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--amber), #f5a623, var(--teal));
+}
+
+.result-name {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.result-trophy { font-size: 64px; margin-bottom: 8px; line-height: 1; }
+
+.result-score {
+  font-size: clamp(56px, 12vw, 80px);
+  font-weight: 800;
+  letter-spacing: -3px;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.result-total { font-size: 16px; color: var(--muted); margin-bottom: 16px; }
+.result-msg { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.result-sub { font-size: 14px; color: var(--muted); }
+
+.result-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.btn-outline {
+  flex: 1;
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+.btn-filled {
+  flex: 1;
+  background: var(--amber);
+  border: 2px solid var(--amber);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-filled:hover { background: #d4720a; border-color: #d4720a; transform: translateY(-2px); }
+
+/* ── LEADERBOARD SCREEN ── */
+#leaderboard { max-width: 520px; width: 100%; }
+
+.lb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.lb-title { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+.back-btn {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink);
+  transition: all 0.2s;
+}
+.back-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+.lb-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  padding: 48px 0;
+  width: 100%;
+}
+
+.lb-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+.lb-row {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  animation: slideIn 0.3s ease both;
+}
+
+@keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+
+.lb-rank {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+
+.lb-row:nth-child(1) .lb-rank { background: #ffd700; border-color: #ffc200; color: #7a5700; }
+.lb-row:nth-child(2) .lb-rank { background: #e8e8e8; border-color: #ccc; color: #555; }
+.lb-row:nth-child(3) .lb-rank { background: #f0c090; border-color: #d4924a; color: #7a4a00; }
+
+.lb-name { flex: 1; font-weight: 700; font-size: 15px; }
+.lb-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+.lb-score-chip {
+  background: var(--amber-light);
+  border: 1.5px solid var(--amber-mid);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.lb-row:nth-child(1) .lb-score-chip { background: #fff9e0; border-color: #ffd700; color: #a07000; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 100;
+  transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ── WELCOME ── -->
+<div class="screen active" id="welcome">
+  <div class="brand-pill">Workshop Edition · 2026</div>
+  <h1 class="hero-title">How well do<br>you know <span class="highlight">Claude?</span></h1>
+  <p class="hero-sub">15 fun questions about the AI that's changing everything. Enter your name and find out!</p>
+
+  <div class="name-card">
+    <h2>Enter your name to begin</h2>
+    <p>Your score will be saved to the leaderboard 🏆</p>
+    <div class="name-input-wrap">
+      <input class="name-input" id="name-input" type="text" placeholder="e.g. Priya, Alex, Team Rocket…" maxlength="24" autocomplete="off" />
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startQuiz()" disabled>
+      Start Quiz ✦
+    </button>
+    <div class="leaderboard-link">
+      Want to see scores? <span onclick="showLeaderboard()">View Leaderboard →</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div class="screen" id="quiz">
+  <div style="width:100%;max-width:640px;">
+    <div class="quiz-header">
+      <div class="player-badge">
+        <div class="avatar" id="q-avatar">?</div>
+        <span id="q-player-name">Player</span>
+      </div>
+      <div class="score-chip">Score: <span id="q-score">0</span></div>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="progress-label">1 / 15</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-tag" id="q-tag">Question 1</div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+
+    <div class="options" id="options"></div>
+    <div class="explanation" id="explanation"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<div class="screen" id="results">
+  <div class="result-card">
+    <div class="result-name" id="result-name">Player</div>
+    <div class="result-trophy" id="result-trophy">🎉</div>
+    <div class="result-score" id="result-score">0</div>
+    <div class="result-total">out of 15 questions</div>
+    <div class="result-msg" id="result-msg">Nice work!</div>
+    <div class="result-sub" id="result-sub"></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn-outline" onclick="showLeaderboard()">🏆 Leaderboard</button>
+    <button class="btn-filled" onclick="playAgain()">Play Again ↺</button>
+  </div>
+</div>
+
+<!-- ── LEADERBOARD ── -->
+<div class="screen" id="leaderboard">
+  <div class="lb-header">
+    <div class="lb-title">🏆 Leaderboard</div>
+    <button class="back-btn" onclick="goHome()">← Back</button>
+  </div>
+  <div id="lb-content" class="lb-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// QUESTIONS — 15 static fun questions about Claude
+// ══════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  {
+    q: "You paste a 200-page PDF into Claude and ask it to summarize. What is Claude actually doing?",
+    opts: ["Scanning only the first 10 pages", "Reading every token in its context window at once", "Sending the file to a separate search engine", "Splitting it into chunks and summarizing each separately"],
+    ans: 1,
+    exp: "Claude reads the entire document in one shot within its context window — no chunking needed. This makes it great for long legal docs, research papers, and reports."
+  },
+  {
+    q: "Which of these can Claude NOT do on its own without extra tools?",
+    opts: ["Write a Python script", "Debug existing code", "Execute code and show you the output", "Explain what a function does"],
+    ans: 2,
+    exp: "Claude is a language model — it can read, write, and reason about code brilliantly, but it can't run code by itself. Tools like Claude's Code Execution feature add that ability."
+  },
+  {
+    q: "You ask Claude to 'act as a pirate' for a roleplay. What happens to its safety guidelines?",
+    opts: ["They are completely turned off", "They stay fully in place — the persona is just a costume", "They are reduced by 50%", "It depends on how convincingly you ask"],
+    ans: 1,
+    exp: "Claude's values aren't a costume it takes off. Even deep in a roleplay, it remains the author giving voice to a character — it won't provide genuinely harmful info just because a pirate said so."
+  },
+  {
+    q: "What is Claude's 'context window' most useful for in practice?",
+    opts: ["Remembering things from last week's conversation", "Holding an entire codebase or long document in mind during one session", "Storing user preferences permanently", "Connecting to the internet"],
+    ans: 1,
+    exp: "The context window lets Claude 'see' everything in your current conversation — paste in a whole codebase, a 100-page report, or a long chat history and it can reason across all of it at once."
+  },
+  {
+    q: "Which of these coding tasks is Claude especially good at?",
+    opts: ["Deploying apps to AWS directly", "Explaining code, fixing bugs, and writing tests", "Compiling binary executables", "Monitoring live server performance"],
+    ans: 1,
+    exp: "Claude shines at understanding and generating code — it can explain what complex code does, spot bugs, write unit tests, refactor messy functions, and translate between programming languages."
+  },
+  {
+    q: "You give Claude a messy spreadsheet of customer data and ask for insights. What can it do?",
+    opts: ["Only count the rows", "Analyse patterns, spot anomalies, write formulas, and summarise findings", "Connect to your database automatically", "Only work if the data is in JSON format"],
+    ans: 1,
+    exp: "Claude can read tabular data, spot trends, write Excel/SQL formulas, clean up inconsistencies, and give you a plain-English summary — like a data analyst in your chat window."
+  },
+  {
+    q: "What does 'multimodal' mean when describing Claude's capabilities?",
+    opts: ["Claude can speak multiple languages", "Claude can process both text AND images as input", "Claude runs on multiple servers simultaneously", "Claude has multiple personalities"],
+    ans: 1,
+    exp: "Multimodal means Claude can accept images alongside text — you can upload a screenshot, diagram, photo, or chart and ask questions about it. It sees and reads at the same time."
+  },
+  {
+    q: "You upload a photo of a whiteboard full of diagrams and ask Claude to summarise it. What happens?",
+    opts: ["Claude refuses — it only reads typed text", "Claude analyses the image and describes/summarises what it sees", "Claude searches the web for similar diagrams", "Claude can only read printed text, not handwriting"],
+    ans: 1,
+    exp: "Claude can look at images and reason about their contents — whiteboard diagrams, screenshots, hand-drawn sketches, UI mockups, charts. It's like having a colleague look over your shoulder."
+  },
+  {
+    q: "Which of these best describes Claude's ability to write in different styles?",
+    opts: ["Claude has one fixed professional tone", "Claude can mimic tones from casual texts to legal briefs to Shakespearean sonnets", "Claude only writes in bullet points", "Claude's style changes randomly each message"],
+    ans: 1,
+    exp: "Claude is highly adaptable — give it a style guide, a sample text to mirror, or just describe the vibe you want (witty, formal, punchy, warm) and it adjusts accordingly."
+  },
+  {
+    q: "What is 'prompt engineering' and why does it matter with Claude?",
+    opts: ["A way to hack Claude into ignoring its guidelines", "Crafting your instructions clearly to get better, more accurate responses", "A special API feature only developers can use", "Writing prompts that make Claude generate images"],
+    ans: 1,
+    exp: "Prompt engineering means writing clearer, more specific instructions. Claude responds much better when you give context, examples, and clear goals — 'rewrite this email to sound friendly but professional' beats 'fix this email'."
+  },
+  {
+    q: "Claude is asked to translate a legal contract from English to French. What's the catch?",
+    opts: ["Claude cannot translate documents longer than one page", "Claude translates well but should be reviewed by a legal expert for high-stakes use", "Claude only translates to Spanish", "Claude will refuse all legal documents"],
+    ans: 1,
+    exp: "Claude is an excellent translator across dozens of languages, including nuanced documents. But for high-stakes legal or medical use, always have a human expert review — Claude is a brilliant first draft, not a certified translator."
+  },
+  {
+    q: "What is a 'tool' or 'function call' in the context of Claude's capabilities?",
+    opts: ["A keyboard shortcut in the Claude app", "A way for Claude to take actions like searching the web, running code, or querying a database", "Claude's internal reasoning steps", "A billing feature on the API"],
+    ans: 1,
+    exp: "Developers can give Claude 'tools' — like a calculator, web search, or database query — that it can call when needed. This turns Claude from a chatbot into an autonomous agent that gets things done."
+  },
+  {
+    q: "You ask Claude to write a 3,000-word essay and then say 'make it funnier'. What does Claude do?",
+    opts: ["Rewrites the entire thing from scratch every time", "Understands the full prior output in context and revises with humour throughout", "Only edits the first paragraph", "Asks you to paste the essay again"],
+    ans: 1,
+    exp: "Because the whole conversation (including Claude's previous essay) is in its context window, Claude can revise, riff, and refine based on everything said so far — no copy-pasting needed."
+  },
+  {
+    q: "Which of these is a real and impressive use of Claude in a professional workflow?",
+    opts: ["Generating invoices and emailing them automatically without any setup", "Drafting, editing, summarising, and fact-checking long documents in minutes", "Replacing all human decision-making in a company", "Automatically posting to social media on your behalf"],
+    ans: 1,
+    exp: "Claude dramatically speeds up knowledge work — lawyers use it to review contracts, researchers to summarise papers, marketers to draft campaigns. It's a force-multiplier for anyone who works with text."
+  },
+  {
+    q: "True or False: Claude can maintain a consistent persona (like a custom AI assistant named 'Max') throughout a conversation.",
+    opts: ["True — operators can give Claude a persona via the system prompt", "False — Claude always introduces itself as Claude", "True — but only for 5 messages before it resets", "False — Claude refuses all persona requests"],
+    ans: 0,
+    exp: "Operators can instruct Claude to go by a different name, adopt a specific tone, and stay in character throughout. That's how products like customer support bots are built on top of Claude."
+  }
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let playerName = '';
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let startTime = null;
+
+// ══════════════════════════════════════════════
+// LEADERBOARD (localStorage)
+// ══════════════════════════════════════════════
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem('claude_quiz_lb') || '[]'); }
+  catch { return []; }
+}
+
+function saveScore(name, sc, timeSec) {
+  const lb = getLeaderboard();
+  lb.push({ name, score: sc, time: timeSec, date: new Date().toLocaleTimeString() });
+  lb.sort((a, b) => b.score - a.score || a.time - b.time);
+  localStorage.setItem('claude_quiz_lb', JSON.stringify(lb.slice(0, 50)));
+}
+
+// ══════════════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// NAME INPUT
+// ══════════════════════════════════════════════
+const nameInput = document.getElementById('name-input');
+const startBtn = document.getElementById('start-btn');
+
+nameInput.addEventListener('input', () => {
+  startBtn.disabled = nameInput.value.trim().length < 2;
+});
+nameInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !startBtn.disabled) startQuiz();
+});
+
+// ══════════════════════════════════════════════
+// START
+// ══════════════════════════════════════════════
+function startQuiz() {
+  playerName = nameInput.value.trim();
+  if (!playerName) return;
+
+  // Shuffle and pick 15
+  questions = shuffle([...ALL_QUESTIONS]).slice(0, 15);
+  current = 0;
+  score = 0;
+  answered = false;
+  startTime = Date.now();
+
+  document.getElementById('q-player-name').textContent = playerName;
+  document.getElementById('q-avatar').textContent = playerName[0].toUpperCase();
+  document.getElementById('q-score').textContent = '0';
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ══════════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════════
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('q-tag').textContent = `Question ${current + 1} of ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-fill').style.width = `${(current / total) * 100}%`;
+  document.getElementById('progress-label').textContent = `${current + 1} / ${total}`;
+  document.getElementById('explanation').className = 'explanation';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+
+  // Shuffle options (track correct answer index)
+  const indices = [0, 1, 2, 3];
+  const shuffled = shuffle(indices);
+  const newCorrect = shuffled.indexOf(q.ans);
+
+  shuffled.forEach((origIdx, displayIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-key">${letters[displayIdx]}</span>${q.opts[origIdx]}`;
+    btn.dataset.correct = (origIdx === q.ans) ? '1' : '0';
+    btn.addEventListener('click', () => selectAnswer(btn, displayIdx, newCorrect));
+    container.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════
+// SELECT ANSWER
+// ══════════════════════════════════════════════
+function selectAnswer(btn, clickedIdx, correctIdx) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (btn.dataset.correct === '1') {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('q-score').textContent = score;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[correctIdx].classList.add('correct');
+  }
+
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = `<strong>💡</strong> ${questions[current].exp}`;
+  exp.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  document.getElementById('next-btn').textContent = current + 1 < questions.length ? 'Next →' : 'See Results 🎉';
+}
+
+// ══════════════════════════════════════════════
+// NEXT
+// ══════════════════════════════════════════════
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ══════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════
+function showResults() {
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  saveScore(playerName, score, elapsed);
+
+  const pct = score / questions.length;
+  const trophy = pct >= 0.93 ? '🏆' : pct >= 0.73 ? '🌟' : pct >= 0.53 ? '🤖' : '📚';
+  const msgs = [
+    [0.93, "Claude Whisperer! Are you sure you didn't build it? 😄"],
+    [0.73, "Impressive! You really know your Claude!"],
+    [0.53, "Not bad! A few more chats with Claude and you'll ace it."],
+    [0,    "Time to start chatting with Claude more! 😄"]
+  ];
+  const msg = msgs.find(([t]) => pct >= t)[1];
+
+  document.getElementById('result-name').textContent = playerName;
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-sub').textContent = `Completed in ${elapsed}s`;
+
+  showScreen('results');
+}
+
+// ══════════════════════════════════════════════
+// LEADERBOARD
+// ══════════════════════════════════════════════
+function showLeaderboard() {
+  const lb = getLeaderboard();
+  const container = document.getElementById('lb-content');
+
+  if (lb.length === 0) {
+    container.innerHTML = '<div class="lb-empty">No scores yet.<br>Be the first to play! 🚀</div>';
+  } else {
+    container.innerHTML = '';
+    lb.forEach((entry, i) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row';
+      row.style.animationDelay = `${i * 0.05}s`;
+      row.innerHTML = `
+        <div class="lb-rank">${i + 1}</div>
+        <div>
+          <div class="lb-name">${escapeHTML(entry.name)}</div>
+          <div class="lb-time">${entry.date} · ${entry.time}s</div>
+        </div>
+        <div class="lb-score-chip">${entry.score}/15</div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  showScreen('leaderboard');
+}
+
+function escapeHTML(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function goHome() {
+  nameInput.value = '';
+  startBtn.disabled = true;
+  showScreen('welcome');
+}
+
+function playAgain() {
+  nameInput.value = playerName;
+  startBtn.disabled = false;
+  showScreen('welcome');
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
