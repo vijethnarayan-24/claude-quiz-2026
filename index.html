@@ -574,7 +574,32 @@ body::before {
   color: var(--amber);
 }
 
-.lb-row:nth-child(1) .lb-score-chip { background: #fff9e0; border-color: #ffd700; color: #a07000; }
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e6f9f0;
+  border: 1.5px solid #a3e6c8;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #0a7a4a;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  background: #0a7a4a;
+  border-radius: 50%;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
 
 /* Toast */
 .toast {
@@ -664,7 +689,10 @@ body::before {
 <div class="screen" id="leaderboard">
   <div class="lb-header">
     <div class="lb-title">🏆 Leaderboard</div>
-    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <button class="back-btn" onclick="goHome()">← Back</button>
+    </div>
   </div>
   <div id="lb-content" class="lb-list"></div>
 </div>
@@ -779,18 +807,44 @@ let answered = false;
 let startTime = null;
 
 // ══════════════════════════════════════════════
-// LEADERBOARD (localStorage)
+// JSONBIN CONFIG — paste your credentials here
 // ══════════════════════════════════════════════
-function getLeaderboard() {
-  try { return JSON.parse(localStorage.getItem('claude_quiz_lb') || '[]'); }
-  catch { return []; }
+const JSONBIN_BIN_ID  = '69bbc3d6c3097a1dd53bfc6f';
+const JSONBIN_API_KEY = '$2a$10$odEHrhiATb7V3y1mF0462.xAn7Sda9kMR01ZWWRMQOWJezZMsj41a';
+
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'X-Master-Key': JSONBIN_API_KEY,
+  'X-Bin-Versioning': 'false'
+};
+
+// ══════════════════════════════════════════════
+// LEADERBOARD — synced across all devices via JSONBin
+// ══════════════════════════════════════════════
+async function getLeaderboard() {
+  try {
+    const res = await fetch(JSONBIN_URL + '/latest', { headers: HEADERS });
+    const data = await res.json();
+    return Array.isArray(data.record) ? data.record : [];
+  } catch {
+    return [];
+  }
 }
 
-function saveScore(name, sc, timeSec) {
-  const lb = getLeaderboard();
-  lb.push({ name, score: sc, time: timeSec, date: new Date().toLocaleTimeString() });
-  lb.sort((a, b) => b.score - a.score || a.time - b.time);
-  localStorage.setItem('claude_quiz_lb', JSON.stringify(lb.slice(0, 50)));
+async function saveScore(name, sc, timeSec) {
+  try {
+    const lb = await getLeaderboard();
+    lb.push({ name, score: sc, time: timeSec, date: new Date().toLocaleTimeString() });
+    lb.sort((a, b) => b.score - a.score || a.time - b.time);
+    await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: HEADERS,
+      body: JSON.stringify(lb.slice(0, 50))
+    });
+  } catch {
+    showToast('⚠ Could not save score — check your connection.');
+  }
 }
 
 // ══════════════════════════════════════════════
@@ -919,9 +973,17 @@ function nextQuestion() {
 // ══════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════
-function showResults() {
+async function showResults() {
   const elapsed = Math.round((Date.now() - startTime) / 1000);
-  saveScore(playerName, score, elapsed);
+
+  showScreen('results');
+  document.getElementById('result-name').textContent = playerName;
+  document.getElementById('result-trophy').textContent = '⏳';
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('result-msg').textContent = 'Saving your score…';
+  document.getElementById('result-sub').textContent = `Completed in ${elapsed}s`;
+
+  await saveScore(playerName, score, elapsed);
 
   const pct = score / questions.length;
   const trophy = pct >= 0.93 ? '🏆' : pct >= 0.73 ? '🌟' : pct >= 0.53 ? '🤖' : '📚';
@@ -933,21 +995,31 @@ function showResults() {
   ];
   const msg = msgs.find(([t]) => pct >= t)[1];
 
-  document.getElementById('result-name').textContent = playerName;
   document.getElementById('result-trophy').textContent = trophy;
-  document.getElementById('result-score').textContent = score;
   document.getElementById('result-msg').textContent = msg;
-  document.getElementById('result-sub').textContent = `Completed in ${elapsed}s`;
-
-  showScreen('results');
+  showToast('✅ Score saved to leaderboard!');
 }
 
 // ══════════════════════════════════════════════
 // LEADERBOARD
 // ══════════════════════════════════════════════
-function showLeaderboard() {
-  const lb = getLeaderboard();
+let lbRefreshTimer = null;
+
+async function showLeaderboard() {
+  showScreen('leaderboard');
+  renderLeaderboard();
+  // auto-refresh every 5 seconds while leaderboard is visible
+  lbRefreshTimer = setInterval(renderLeaderboard, 5000);
+}
+
+async function renderLeaderboard() {
   const container = document.getElementById('lb-content');
+  // show loading only on first load (when empty)
+  if (!container.innerHTML) {
+    container.innerHTML = '<div class="lb-empty">Loading scores… ⏳</div>';
+  }
+
+  const lb = await getLeaderboard();
 
   if (lb.length === 0) {
     container.innerHTML = '<div class="lb-empty">No scores yet.<br>Be the first to play! 🚀</div>';
@@ -968,8 +1040,6 @@ function showLeaderboard() {
       container.appendChild(row);
     });
   }
-
-  showScreen('leaderboard');
 }
 
 function escapeHTML(str) {
@@ -977,12 +1047,14 @@ function escapeHTML(str) {
 }
 
 function goHome() {
+  clearInterval(lbRefreshTimer);
   nameInput.value = '';
   startBtn.disabled = true;
   showScreen('welcome');
 }
 
 function playAgain() {
+  clearInterval(lbRefreshTimer);
   nameInput.value = playerName;
   startBtn.disabled = false;
   showScreen('welcome');
